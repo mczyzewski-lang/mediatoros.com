@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Case, PartyId } from '../domain/types';
 import { useStore } from '../state/store';
 import { href } from '../state/router';
@@ -7,7 +7,7 @@ import { firstName } from '../domain/util';
 import { formatDate } from '../domain/time';
 import { AI_LABEL } from '../adapters/ai';
 import { printDocument } from '../adapters/documents';
-import { Dialog, EmptyState, ISSUE_TONE, Icon, Pill, toast, type Tone } from '../ui/kit';
+import { BrandLoader, Dialog, EmptyState, ISSUE_TONE, Icon, Pill, toast, type Tone } from '../ui/kit';
 import { AgreementDocument } from '../ui/Documents';
 import { IssueEditor } from './IssueEditor';
 
@@ -33,7 +33,18 @@ export function CaseAgreement({ c }: { c: Case }) {
   const old = c.versions.find((x) => x.version === viewing);
   const locked = c.status !== 'active';
 
-  const generate = () => { actions.generateDraft(c.id); setTicks(CHECKS.map(() => false)); toast('Draft generated. Check it before sharing.'); };
+  const [drafting, setDrafting] = useState(false);
+  useEffect(() => {
+    if (!drafting) return;
+    const timer = window.setTimeout(() => {
+      actions.generateDraft(c.id);
+      setTicks(CHECKS.map(() => false));
+      setDrafting(false);
+      toast('Draft generated. Check it before sharing.');
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [drafting]); // eslint-disable-line react-hooks/exhaustive-deps
+  const generate = () => setDrafting(true);
   const print = () => { if (!printDocument()) toast('Printing is not available in this frame. Open the demo in its own tab.'); };
 
   return (
@@ -76,6 +87,8 @@ export function CaseAgreement({ c }: { c: Case }) {
           {needsNew && (
             ready === 0 && !v ? (
               <EmptyState title="Nothing to draft yet">Record at least one arrangement as agreed, with both people’s confirmation.</EmptyState>
+            ) : drafting ? (
+              <BrandLoader label="Building the draft from confirmed arrangements…" />
             ) : (
               <div className="thumb-bar">
                 <button type="button" className="btn btn-primary btn-block" disabled={ready === 0 || locked} onClick={generate} data-testid="generate">

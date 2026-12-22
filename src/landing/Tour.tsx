@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, Icon } from '../ui/kit';
+import { Dialog, Icon, Mark } from '../ui/kit';
 import { href } from '../state/router';
 import type { LandingCopy } from './copy';
 
@@ -28,6 +28,7 @@ export function Tour({ open, onClose, t }: { open: boolean; onClose(): void; t: 
           )}
         </>
       }>
+      <div className="tour-mark"><Mark size={40} /></div>
       <ol className="tour-dots" aria-label={t.progress}>
         {t.steps.map((x, i) => (
           <li key={x.title}>

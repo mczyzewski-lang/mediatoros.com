@@ -229,3 +229,12 @@ dialog.dialog::backdrop { background: #123E3499; }
   dialog .print-doc { position: static; }
   .demo-strip, .bottom-nav, .sidebar, .toaster { display: none !important; }
 }
+
+/* Brand symbol */
+.mark { display: block; flex: none; }
+.mark-anim path { stroke-dasharray: 1; animation: mark-draw 1.5s cubic-bezier(.4, 0, .2, 1) infinite; }
+.mark-anim .mark-top { animation-delay: .08s; }
+@keyframes mark-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 45%, 78% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.brand-loader { display: grid; justify-items: center; gap: 12px; padding: 28px 16px; text-align: center; color: var(--muted); font-weight: 700; }
+.empty-card .mark { margin: 0 auto 12px; }
+@media (prefers-reduced-motion: reduce) { .mark-anim path { animation: none; } }

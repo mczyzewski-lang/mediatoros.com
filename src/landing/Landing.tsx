@@ -311,6 +311,10 @@ export function Landing({ lang }: { lang: Lang }) {
 
         <div className="container">
           <section className="final-cta" aria-labelledby="cta-h">
+            <svg className="brand-watermark" viewBox="0 0 48 30" fill="none" strokeWidth="4.5" strokeLinecap="round" aria-hidden="true" focusable="false">
+              <path d="M4 27C20 27 20 15 31 15" stroke="#D7F59C" />
+              <path d="M4 3C20 3 20 15 31 15H44" stroke="#FFFFFF" />
+            </svg>
             <h2 className="section-title" id="cta-h">{t.cta.title}</h2>
             <p>{t.cta.sub}</p>
             <div className="hero-cta">
@@ -321,6 +325,12 @@ export function Landing({ lang }: { lang: Lang }) {
         </div>
       </main>
 
+      <div className="brand-rule container" aria-hidden="true">
+        <svg viewBox="0 0 26 14" width="52" height="28" fill="none" strokeWidth="1.2" strokeLinecap="round">
+          <path d="M1 12C10 12 10 7 17 7" stroke="#81AB89" />
+          <path d="M1 2C10 2 10 7 17 7H26" stroke="#153E35" />
+        </svg>
+      </div>
       <footer className="land-foot container">
         <Logo />
         <p>{t.foot}</p>

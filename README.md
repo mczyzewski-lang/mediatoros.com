@@ -78,7 +78,9 @@ Sama aplikacja demo i portale pozostają po angielsku, zgodnie z pierwotnym zał
 
 ## Propozycje symbolu
 
-`brand/logo-proposals.html` pokazuje sześć wariantów symbolu (A–F) na jasnym i ciemnym tle, z nazwą i w małych rozmiarach. Pliki SVG są w `brand/symbols/`. Runda druga, `brand/logo-proposals-2.html`, rozwija wybrany wariant F (zbieżność) w dwadzieścia odmian. Runda trzecia, `brand/logo-proposals-3.html`, pokazuje F7 obrócone do pionu z krótszą kreską mediatora (litera M) jako ikonę. W produkcie wdrożony jest wariant F.
+`brand/logo-proposals.html` pokazuje sześć wariantów symbolu (A–F) na jasnym i ciemnym tle, z nazwą i w małych rozmiarach. Pliki SVG są w `brand/symbols/`. Kolejne rundy są w `brand/logo-proposals-2.html` i `brand/logo-proposals-3.html`.
+
+**Wybrany znak: F12**, czyli zbieżność na zaokrąglonym kaflu. Gotowe pliki są w `brand/logo/` (ikona ciemna i jasna, favicon, logo z nazwą na jasne i ciemne tło, sam symbol). W produkcie znak pojawia się jako: logo w nawigacji, stopce i panelu bocznym, favicon, ekran ładowania przy starcie (symbol rysuje się sam, ok. 1 s, czysty CSS), animowany wskaźnik przy budowaniu projektu ustaleń, znaczek przy nadtytułach sekcji, znak wodny w końcowym wezwaniu, linia nad stopką, puste stany i przewodnik. Portale klientów pozostają pod marką kancelarii i nie pokazują znaku MediatorOS. Animacje wyłączają się przy ustawieniu „ogranicz ruch”.
 
 ## Sekcja o założycielu
 
@@ -145,7 +147,7 @@ Wykonane automatycznie (`npm run build`, `npm test`, `npm run e2e`):
 
 - typecheck w trybie strict i build produkcyjny;
 - 33 testy jednostkowe logiki domenowej (część wspólna terminów, limity kontaktu, odmowa i bezpieczeństwo, reguły projektu ustaleń, unieważnianie akceptacji, model widoku portalu, cennik, podział opłat, walidacja nowej sprawy);
-- 167 sprawdzeń w Chromium na `dist/MediatorOS.html` otwartym z `file://`:
+- 169 sprawdzeń w Chromium na `dist/MediatorOS.html` otwartym z `file://`:
   - pełna ścieżka landing → sprawa → termin → zmiana terminu → spotkanie → £575 wpisane ręcznie → projekt → kontrola → udostępnienie → portal A → portal B → zmiana kwoty → wycofanie wersji i akceptacji → wersja 2 → reset;
   - brak wspólnego terminu, odmowa udziału, ocena bezpieczeństwa, limit prób, wstrzymanie i przerwanie, zmiana marki, lista spraw (szukanie, filtry, sortowanie, pusty wynik), nowa sprawa z walidacją, podział opłaty;
   - brak danych drugiej strony w wyrenderowanym DOM obu portali;

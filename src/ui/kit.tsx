@@ -2,15 +2,33 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { IssueStatus, PartyId } from '../domain/types';
 import { WaveBackground } from './WaveBackground';
 
+/** The MediatorOS symbol: two lines that become one, on a rounded tile. */
+export function Mark({ size = 28, light = false, animated = false }: { size?: number; light?: boolean; animated?: boolean }) {
+  return (
+    <svg className={`mark${animated ? ' mark-anim' : ''}`} viewBox="3 3 42 42" width={size} height={size} aria-hidden="true" focusable="false">
+      <rect x="3" y="3" width="42" height="42" rx="11" fill={light ? '#FFFFFF' : '#153E35'} />
+      <path className="mark-low" pathLength={1} d="M12 33C22 33 22 24 29 24" fill="none" stroke={light ? '#3F8A63' : '#D7F59C'} strokeWidth="4" strokeLinecap="round" />
+      <path className="mark-top" pathLength={1} d="M12 15C22 15 22 24 29 24H37" fill="none" stroke={light ? '#153E35' : '#FFFFFF'} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className={`logo${light ? ' logo-light' : ''}`}>
-      <svg viewBox="0 0 36 24" width="36" height="24" aria-hidden="true" focusable="false">
-        <path d="M3 20C15 20 15 12 23 12" fill="none" stroke={light ? '#D7F59C' : '#81AB89'} strokeWidth="3" strokeLinecap="round" />
-        <path d="M3 4C15 4 15 12 23 12H33" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <Mark light={light} />
       <span className="logo-word">MediatorOS</span>
     </span>
+  );
+}
+
+/** Loading indicator: the symbol draws itself while something is being prepared. */
+export function BrandLoader({ label }: { label: string }) {
+  return (
+    <div className="brand-loader" role="status">
+      <Mark size={56} animated />
+      <span>{label}</span>
+    </div>
   );
 }
 
@@ -119,6 +137,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
     <div className="empty case-stage">
       <WaveBackground />
       <div className="empty-card">
+        <Mark size={36} />
         <h3>{title}</h3>
         {children && <p>{children}</p>}
         {action && <div className="empty-action">{action}</div>}

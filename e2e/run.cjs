@@ -118,7 +118,7 @@ async function mainJourney(browser) {
 
   // Draft, review, share
   await go(page, '/case/1042/agreement');
-  await page.locator('[data-testid="generate"]').click(); await new Promise((r) => setTimeout(r, 90));
+  await page.locator('[data-testid="generate"]').click(); await new Promise((r) => setTimeout(r, 150)); const loaderShown = await page.locator('.brand-loader .mark-anim').count(); check('brand: drafting shows the symbol loader', loaderShown === 1); await new Promise((r) => setTimeout(r, 1100));
   const draft = await text(page, '.grid-agree');
   check('draft: simulated AI label', (await text(page, '[data-testid="ai-label"]')) === 'Simulated AI · For mediator review');
   check('draft: five confirmed clauses, each with a source', (await page.locator('.grid-agree .doc-clauses > li').count()) === 5 && (await page.locator('.grid-agree .doc-source').count()) === 5 && draft.includes('£575'));
@@ -168,7 +168,7 @@ async function mainJourney(browser) {
   await go(page, '/portal/a');
   check('portal A: earlier confirmation no longer counts, old draft hidden', (await page.locator('[data-testid="portal-updating"]').isVisible()) && !(await text(page)).includes('£575') && (await page.locator('[data-testid="portal-confirmed"]').count()) === 0);
   await go(page, '/case/1042/agreement');
-  await page.locator('[data-testid="generate"]').click(); await new Promise((r) => setTimeout(r, 90));
+  await page.locator('[data-testid="generate"]').click(); await new Promise((r) => setTimeout(r, 150)); await new Promise((r) => setTimeout(r, 1100));
   check('change: new draft is version 2 with the new figure and needs a fresh check', (await text(page, '.version-line')).includes('Version 2') && (await text(page, '.grid-agree .doc')).includes('£590') && (await page.locator('[data-testid="mark-reviewed"]').isDisabled()));
   await go(page, '/portal/b');
   check('portal B: unchecked version 2 is not visible', !(await text(page)).includes('£590'));
@@ -503,11 +503,13 @@ async function offlineAndEmbed(browser) {
   await off.context.route(/^https?:/, (r) => r.abort());
   const founder = await off.page.evaluate(() => ({ text: document.querySelector('#founder').innerText, imgs: [...document.querySelectorAll('#founder img')].map((i) => i.src.startsWith('data:image/jpeg') && i.complete && i.naturalWidth > 0) }));
   check('founder: Kamil Jura and Nowy Etap section with embedded photos that load offline', founder.text.includes('Kamil Jura') && founder.text.includes('Nowy Etap') && founder.text.includes('150+') && founder.imgs.length === 2 && founder.imgs.every(Boolean), JSON.stringify(founder.imgs));
+  const brand = await off.page.evaluate(() => ({ splash: !!document.querySelector('#splash svg rect'), icon: (document.querySelector('link[rel=icon]')?.href || '').startsWith('data:image/svg+xml'), logo: document.querySelectorAll('.land-nav .logo svg.mark rect').length }));
+  check('brand: loading screen, favicon and tile logo are embedded', brand.splash && brand.icon && brand.logo === 1, JSON.stringify(brand));
   for (const r of ROUTES) await go(off.page, r);
   check('offline: runs from file:// with the network off', (await text(off.page)).includes('Demo preview') && off.errors.length === 0, off.errors.join('|'));
   check('offline: no network requests at runtime', off.requests.length === 0, off.requests.join(','));
   const html = require('fs').readFileSync(path.resolve(__dirname, '../dist/MediatorOS.html'), 'utf8');
-  check('portable file: JS and CSS inlined, no external references', !/<script[^>]+src=|<link[^>]+href=|@import|url\(\s*["']?https?:/.test(html));
+  check('portable file: JS and CSS inlined, no external references', !/<script[^>]+src=|<link[^>]+href="(?!data:)|@import|url\(\s*["']?https?:/.test(html));
   check('portable file: no parent/top access, no media, analytics or network APIs', !/window\.(parent|top)\b|getUserMedia|RTCPeerConnection|MediaRecorder|sendBeacon|gtag\(|XMLHttpRequest\(|\bfetch\(/.test(html.replace(/[A-Za-z]+\.fetch\(/g, '')), (html.match(/window\.(parent|top)\b|getUserMedia|RTCPeerConnection|MediaRecorder|sendBeacon|gtag\(|XMLHttpRequest\(|\bfetch\(/g) || []).join(','));
   await off.context.close();
 
