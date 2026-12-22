@@ -6,8 +6,8 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className={`logo${light ? ' logo-light' : ''}`}>
       <svg viewBox="0 0 36 24" width="36" height="24" aria-hidden="true" focusable="false">
-        <path d="M3 21a10.5 10.5 0 0 1 21 0" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        <path d="M12 21a10.5 10.5 0 0 1 21 0" fill="none" stroke={light ? '#D7F59C' : '#81AB89'} strokeWidth="3" strokeLinecap="round" />
+        <path d="M3 20C15 20 15 12 23 12" fill="none" stroke={light ? '#D7F59C' : '#81AB89'} strokeWidth="3" strokeLinecap="round" />
+        <path d="M3 4C15 4 15 12 23 12H33" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="logo-word">MediatorOS</span>
     </span>

@@ -78,7 +78,7 @@ Sama aplikacja demo i portale pozostają po angielsku, zgodnie z pierwotnym zał
 
 ## Propozycje symbolu
 
-`brand/logo-proposals.html` pokazuje sześć wariantów symbolu (A–F) na jasnym i ciemnym tle, z nazwą i w małych rozmiarach. Pliki SVG są w `brand/symbols/`. W produkcie używany jest nadal wariant A (zatwierdzony sygnet dwóch łuków).
+`brand/logo-proposals.html` pokazuje sześć wariantów symbolu (A–F) na jasnym i ciemnym tle, z nazwą i w małych rozmiarach. Pliki SVG są w `brand/symbols/`. Runda druga, `brand/logo-proposals-2.html`, rozwija wybrany wariant F (zbieżność) w dwadzieścia odmian. W produkcie wdrożony jest wariant F.
 
 ## Sekcja o założycielu
 
