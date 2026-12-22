@@ -78,7 +78,7 @@ Sama aplikacja demo i portale pozostają po angielsku, zgodnie z pierwotnym zał
 
 ## Propozycje symbolu
 
-`brand/logo-proposals.html` pokazuje sześć wariantów symbolu (A–F) na jasnym i ciemnym tle, z nazwą i w małych rozmiarach. Pliki SVG są w `brand/symbols/`. Runda druga, `brand/logo-proposals-2.html`, rozwija wybrany wariant F (zbieżność) w dwadzieścia odmian. W produkcie wdrożony jest wariant F.
+`brand/logo-proposals.html` pokazuje sześć wariantów symbolu (A–F) na jasnym i ciemnym tle, z nazwą i w małych rozmiarach. Pliki SVG są w `brand/symbols/`. Runda druga, `brand/logo-proposals-2.html`, rozwija wybrany wariant F (zbieżność) w dwadzieścia odmian. Runda trzecia, `brand/logo-proposals-3.html`, pokazuje F7 obrócone do pionu z krótszą kreską mediatora (litera M) jako ikonę. W produkcie wdrożony jest wariant F.
 
 ## Sekcja o założycielu
 
