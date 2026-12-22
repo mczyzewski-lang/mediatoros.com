@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { PartyId } from '../domain/types';
 import { useStore } from '../state/store';
-import { href } from '../state/router';
+import { href, siteHome } from '../state/router';
 import { findCase } from '../state/repository';
 import { buildPortalView, type PortalView } from '../domain/portal';
 import { money, other } from '../domain/util';
@@ -138,7 +138,7 @@ export function Portal({ partyId, caseId, embed }: { partyId: PartyId; caseId: s
         <span className="demo-strip-actions">
           <a className="strip-btn" href={href(`/portal/${o}?case=${c.id}`)}>Switch to {c.parties[o].name.split(' ')[0]}</a>
           <a className="strip-btn" href={href(`/case/${c.id}/agreement`)}>Mediator view</a>
-          {!embed && <a className="strip-btn strip-btn-wide" href={href('/')}>Back to site</a>}
+          {!embed && <a className="strip-btn strip-btn-wide" href={href(siteHome())}>Back to site</a>}
         </span>
       </div>
       <header className="portal-head">

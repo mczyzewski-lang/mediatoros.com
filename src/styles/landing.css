@@ -127,3 +127,8 @@
   .founder-facts { grid-template-columns: minmax(0, 1fr); }
   .land-nav .nav-link { padding-inline: 6px; font-size: 14px; }
 }
+
+/* Language switch and Polish-page note */
+.lang-switch { display: inline-flex; align-items: center; text-decoration: none; border: 1px solid var(--border); padding-inline: 10px; font-size: 13px; letter-spacing: .06em; }
+.hero-note { margin-top: 10px; color: var(--muted); font-size: 14px; }
+:lang(pl) .marketing-title, :lang(pl) .section-title { overflow-wrap: break-word; hyphens: manual; }

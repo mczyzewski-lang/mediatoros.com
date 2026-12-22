@@ -152,7 +152,7 @@ const pl: LandingCopy = {
   nav: { how: 'Jak to działa', founder: 'Założyciel', whiteLabel: 'White label', pricing: 'Cennik', demo: 'Otwórz demo', main: 'Główna' },
   switchTo: { label: 'EN', aria: 'English version of this page', to: '/' },
   hero: {
-    titleStart: 'Cała praktyka mediacyjna w ',
+    titleStart: 'Cała praktyka mediacyjna w\u00A0',
     titleEm: 'jednym miejscu.',
     sub: 'MediatorOS pilnuje obu stron, ich terminów i wszystkich dokumentów sprawy: od pierwszego zaproszenia po projekt ustaleń, który sam sprawdzasz.',
     primary: 'Wypróbuj demo',

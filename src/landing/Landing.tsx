@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '../state/store';
-import { href } from '../state/router';
+import { href, setSiteLang } from '../state/router';
 import { findCase } from '../state/repository';
 import type { Case } from '../domain/types';
 import { agreedCount, issueLabel, latestVersion } from '../domain/agreement';
@@ -14,6 +14,7 @@ import { WaveBackground } from '../ui/WaveBackground';
 import { BrandFields } from '../ui/BrandFields';
 import { PortalPreview } from '../portal/PortalPreview';
 import { Tour } from './Tour';
+import { COPY, type Lang, type LandingCopy } from './copy';
 import founderPhoto from '../assets/kamil-jura.jpg';
 import founderSmall from '../assets/kamil-jura-small.jpg';
 
@@ -22,203 +23,132 @@ function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }
 
-function HeroCard({ c }: { c: Case }) {
+/** Demo data is English. On the Polish page, known topic names and status labels are shown in Polish. */
+const topic = (t: LandingCopy, title: string) => t.topics[title] ?? title;
+function label(t: LandingCopy, text: string): string {
+  const [head, ...rest] = text.split(' · ');
+  return [t.labels[head!] ?? head, ...rest].join(' · ');
+}
+
+function HeroCard({ c, t }: { c: Case; t: LandingCopy }) {
   const agreed = agreedCount(c);
   const rows = ['i1', 'i5', 'i6'].map((id) => c.issues.find((i) => i.id === id)).filter((i) => i !== undefined);
   return (
     <div className="case-stage hero-stage">
       <WaveBackground />
-      <article className="case-card" aria-label={`Sample case ${c.id}`}>
+      <article className="case-card" aria-label={t.card.aria(c.id)}>
         <header className="case-card-top">
-          <span className="case-ref">CASE #{c.id}</span>
-          <Pill tone="agreed">{agreed} of {c.issues.length} agreed</Pill>
+          <span className="case-ref">{t.card.ref(c.id)}</span>
+          <Pill tone="agreed">{t.card.agreed(agreed, c.issues.length)}</Pill>
         </header>
         <div className="case-people">
           <AvatarPair a={c.parties.a.initials} b={c.parties.b.initials} />
           <strong>{caseTitle(c)}</strong>
         </div>
-        <Progress value={agreed} max={c.issues.length} label="Topics agreed" />
-        <h2 className="case-card-h">Session agenda</h2>
+        <Progress value={agreed} max={c.issues.length} label={t.card.progress} />
+        <h2 className="case-card-h">{t.card.agenda}</h2>
         <ul className="agenda-rows">
           {rows.map((i) => (
             <li key={i.id}>
-              <span>{i.title}</span>
-              <Pill tone={ISSUE_TONE[i.status]}>{issueLabel(i)}</Pill>
+              <span>{topic(t, i.title)}</span>
+              <Pill tone={ISSUE_TONE[i.status]}>{label(t, issueLabel(i))}</Pill>
             </li>
           ))}
         </ul>
-        <a className="btn btn-primary btn-block" href={href(`/case/${c.id}`)}>Open case #{c.id} <span aria-hidden="true">→</span></a>
+        <a className="btn btn-primary btn-block" href={href(`/case/${c.id}`)}>{t.card.open(c.id)} <span aria-hidden="true">→</span></a>
       </article>
     </div>
   );
 }
 
 type StageKey = 'preparation' | 'availability' | 'session' | 'agreement';
-const STAGES: { key: StageKey; label: string }[] = [
-  { key: 'preparation', label: 'Preparation' }, { key: 'availability', label: 'Schedule' },
-  { key: 'session', label: 'Session' }, { key: 'agreement', label: 'Agreement' },
-];
+const STAGES: StageKey[] = ['preparation', 'availability', 'session', 'agreement'];
 
-function stageFacts(key: StageKey, c: Case, mediatorAvailability: string[], all: Case[]): { lead: string; facts: string[] } {
+function stageFacts(key: StageKey, c: Case, mediatorAvailability: string[], all: Case[], t: LandingCopy): { lead: string; facts: string[] } {
+  const s = t.sample;
   const a = firstName(c.parties.a.name), b = firstName(c.parties.b.name);
   const open = c.issues.filter((i) => i.status !== 'agreed');
   switch (key) {
     case 'preparation':
       return {
-        lead: `${a} and ${b} answered separately. You compare what they chose to share.`,
-        facts: [`${agreedCount(c)} of ${c.issues.length} topics agreed`, ...open.slice(0, 2).map((i) => `${i.title}: ${issueLabel(i)}`)],
+        lead: s.prepLead(a, b),
+        facts: [s.topicsAgreed(agreedCount(c), c.issues.length), ...open.slice(0, 2).map((i) => `${topic(t, i.title)}: ${label(t, issueLabel(i))}`)],
       };
     case 'availability': {
-      const s = upcomingSession(c);
+      const session = upcomingSession(c);
       const common = commonSlots(mediatorAvailability, c.parties.a.availability, c.parties.b.availability, mediatorBusy(all, c.id));
       return {
-        lead: 'Three calendars, one real overlap, shown in each person’s own time zone.',
-        facts: s
-          ? [`Session booked: ${formatDayTime(s.start)} London`, `${b} sees ${formatDayTime(s.start, c.parties.b.timezone)}`, 'Separate invitations in preview']
-          : [common.length ? `${common.length} shared time${common.length === 1 ? '' : 's'} this week` : 'No shared time yet', 'No session booked', 'Separate invitations in preview'],
+        lead: s.schedLead,
+        facts: session
+          ? [s.booked(formatDayTime(session.start)), s.sees(b, formatDayTime(session.start, c.parties.b.timezone)), s.invites]
+          : [s.shared(common.length), s.noSession, s.invites],
       };
     }
     case 'session':
-      return {
-        lead: 'A waiting area, a joint room and separate conversations, with the agenda alongside.',
-        facts: [c.room.ended ? 'Session finished' : c.room.started ? 'Room open' : 'Room not opened yet', 'No call is connected in the demo', 'Nothing is recorded or transcribed'],
-      };
+      return { lead: s.sessionLead, facts: [c.room.ended ? s.room.ended : c.room.started ? s.room.open : s.room.idle, s.noCall, s.noRecording] };
     default: {
       const v = latestVersion(c);
-      const status = !v ? 'No draft yet'
-        : v.status === 'shared' ? `Version ${v.version} shared with both`
-        : v.status === 'reviewed' ? `Version ${v.version} checked, not shared`
-        : v.status === 'superseded' ? `Version ${v.version} withdrawn after a change`
-        : `Draft version ${v.version} awaiting your check`;
-      return {
-        lead: 'Only arrangements both people confirmed reach the draft, and you check it before anyone sees it.',
-        facts: [status, `${c.issues.filter((i) => i.status === 'agreed').length} confirmed arrangements`, `${open.length} topic${open.length === 1 ? '' : 's'} still open`],
-      };
+      const status = !v ? s.version.none
+        : v.status === 'shared' ? s.version.shared(v.version)
+        : v.status === 'reviewed' ? s.version.reviewed(v.version)
+        : v.status === 'superseded' ? s.version.superseded(v.version)
+        : s.version.draft(v.version);
+      return { lead: s.agreeLead, facts: [status, s.confirmed(c.issues.filter((i) => i.status === 'agreed').length), s.stillOpen(open.length)] };
     }
   }
 }
 
-function SampleCase({ c }: { c: Case }) {
+function SampleCase({ c, t }: { c: Case; t: LandingCopy }) {
   const { state } = useStore();
   const [stage, setStage] = useState<StageKey>('preparation');
-  const info = stageFacts(stage, c, state.mediatorAvailability, state.cases);
-  const index = STAGES.findIndex((s) => s.key === stage);
+  const info = stageFacts(stage, c, state.mediatorAvailability, state.cases, t);
+  const index = STAGES.indexOf(stage);
   return (
     <section className="sample" id="how" aria-labelledby="sample-h">
-      <p className="eyebrow eyebrow-lime">Explore a sample case</p>
-      <h2 className="section-title" id="sample-h">From two perspectives to one agreement.</h2>
-      <div className="sample-steps" role="group" aria-label="Stages of the sample case">
-        {STAGES.map((s, i) => (
-          <button key={s.key} type="button" className="btn btn-lime" aria-pressed={stage === s.key} onClick={() => setStage(s.key)}>
-            <span className="step-no">0{i + 1}</span> {s.label}
+      <p className="eyebrow eyebrow-lime">{t.sample.eyebrow}</p>
+      <h2 className="section-title" id="sample-h">{t.sample.title}</h2>
+      <div className="sample-steps" role="group" aria-label={t.sample.stagesAria}>
+        {STAGES.map((k, i) => (
+          <button key={k} type="button" className="btn btn-lime" aria-pressed={stage === k} onClick={() => setStage(k)}>
+            <span className="step-no">0{i + 1}</span> {t.sample.stages[k]}
           </button>
         ))}
       </div>
       <div className="sample-preview" aria-live="polite">
         <div>
-          <p className="sample-stage-name">0{index + 1} · {STAGES[index]!.label} in case #{c.id}</p>
+          <p className="sample-stage-name">0{index + 1} · {t.sample.inCase(t.sample.stages[stage], c.id)}</p>
           <p className="sample-lead">{info.lead}</p>
         </div>
         <ul className="sample-facts">
           {info.facts.map((f) => <li key={f}>{f}</li>)}
         </ul>
-        <a className="btn btn-lime" href={href(`/case/${c.id}/${stage}`)}>Open this stage in the demo <Icon name="arrow" /></a>
+        <a className="btn btn-lime" href={href(`/case/${c.id}/${stage}`)}>{t.sample.openStage} <Icon name="arrow" /></a>
       </div>
     </section>
   );
 }
 
-function Pricing() {
-  const [cases, setCases] = useState(8);
-  const [mediators, setMediators] = useState(1);
-  const rec = recommend(cases, mediators);
-  return (
-    <section className="land-section" id="pricing" aria-labelledby="pricing-h">
-      <p className="eyebrow">Pricing</p>
-      <h2 className="section-title" id="pricing-h">Pay for the cases you open.</h2>
-      <p className="section-lead">Concept pricing for discussion, billed monthly. There is no checkout in this demo.</p>
-      <div className="plans">
-        {PLANS.map((p) => (
-          <article key={p.id} className={`plan${rec.best?.plan.id === p.id ? ' plan-best' : ''}`}>
-            <h3>{p.name}</h3>
-            <p className="plan-price"><span className="num">€{p.monthly}</span> <span className="per">per month</span></p>
-            <ul>
-              <li>{p.includedCases} new case{p.includedCases === 1 ? '' : 's'} a month included</li>
-              <li>€{p.overage} for each extra case</li>
-              <li>{p.mediators === 1 ? '1 mediator' : `Up to ${p.mediators} mediators`}</li>
-              <li>Client portals under your brand</li>
-            </ul>
-          </article>
-        ))}
-      </div>
-      <div className="calc">
-        <div className="calc-inputs">
-          <h3>Estimate your monthly cost</h3>
-          <div className="field-row">
-            <div className="field">
-              <label htmlFor="calc-cases">New cases a month</label>
-              <input id="calc-cases" type="number" inputMode="numeric" min={0} max={500} value={cases}
-                onChange={(e) => setCases(Math.min(500, Math.max(0, Math.floor(Number(e.target.value) || 0))))} />
-            </div>
-            <div className="field">
-              <label htmlFor="calc-med">Mediators</label>
-              <input id="calc-med" type="number" inputMode="numeric" min={1} max={50} value={mediators}
-                onChange={(e) => setMediators(Math.min(50, Math.max(1, Math.floor(Number(e.target.value) || 1))))} />
-            </div>
-          </div>
-        </div>
-        <div className="calc-result" aria-live="polite">
-          <table className="calc-table">
-            <caption className="sr-only">Estimated monthly cost by plan</caption>
-            <thead><tr><th scope="col">Plan</th><th scope="col">Extra cases</th><th scope="col" className="r">Monthly total</th></tr></thead>
-            <tbody>
-              {rec.quotes.map((q) => (
-                <tr key={q.plan.id} className={rec.best?.plan.id === q.plan.id ? 'best' : ''}>
-                  <th scope="row">{q.plan.name}{rec.best?.plan.id === q.plan.id && <Pill tone="agreed">Best fit</Pill>}</th>
-                  <td>{q.eligible ? (q.extraCases ? `${q.extraCases} × €${q.plan.overage}` : 'None') : `Covers ${q.plan.mediators} mediator${q.plan.mediators === 1 ? '' : 's'}`}</td>
-                  <td className="r num">{q.eligible ? `€${q.total}` : 'n/a'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="calc-summary">
-            {rec.best
-              ? <>For {cases} new case{cases === 1 ? '' : 's'} a month and {mediators} mediator{mediators === 1 ? '' : 's'}, <strong>{rec.best.plan.name}</strong> costs the least at <strong className="num">€{rec.best.total}</strong> a month.</>
-              : <>The concept plans cover up to five mediators. A team of {mediators} would need a plan that does not exist yet.</>}
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Founder() {
+function Founder({ t }: { t: LandingCopy['founder'] }) {
   return (
     <section className="land-section container" id="founder" aria-labelledby="founder-h">
       <div className="founder">
         <figure className="founder-photo">
-          <img src={founderPhoto} alt="Kamil Jura, founder of Nowy Etap, seated at a table with a laptop" width={720} height={900} loading="lazy" />
+          <img src={founderPhoto} alt={t.alt} width={720} height={900} loading="lazy" />
         </figure>
         <div className="founder-copy">
-          <p className="eyebrow">Who built it</p>
-          <h2 className="section-title" id="founder-h">Built inside a practice that handles 150+ divorces a month.</h2>
-          <p className="founder-lead">
-            Kamil Jura is a mediator and lawyer, and the founder of Nowy Etap, a divorce practice in Poland. His team works on more than 150 divorces every month and has taken part in over 4,000 cases covering divorce, mediation, property and arrangements for children.
-          </p>
-          <p>
-            MediatorOS began as the tool that practice needed for itself: one place to keep both people, their available times and every document for a case in step. It was built in Poland around the way Nowy Etap works day to day, and it is now offered to other mediation practices.
-          </p>
+          <p className="eyebrow">{t.eyebrow}</p>
+          <h2 className="section-title" id="founder-h">{t.title}</h2>
+          <p className="founder-lead">{t.lead}</p>
+          <p>{t.body}</p>
           <blockquote className="founder-quote">
-            <p>“Most people do not need a war. They need a plan, calm, and someone who helps them put things in order step by step.”</p>
+            <p>{t.quote}</p>
             <footer>
               <img src={founderSmall} alt="" width={48} height={48} loading="lazy" />
-              <span><strong>Kamil Jura</strong><span>Mediator, lawyer and founder of Nowy Etap</span></span>
+              <span><strong>Kamil Jura</strong><span>{t.role}</span></span>
             </footer>
           </blockquote>
           <dl className="founder-facts">
-            <div><dt className="num">150+</dt><dd>divorces a month at Nowy Etap</dd></div>
-            <div><dt className="num">4,000+</dt><dd>cases the practice has taken part in</dd></div>
-            <div><dt>Poland</dt><dd>where the software was built and is used</dd></div>
+            {t.facts.map((f) => <div key={f.n}><dt className="num">{f.n}</dt><dd>{f.t}</dd></div>)}
           </dl>
         </div>
       </div>
@@ -226,103 +156,151 @@ function Founder() {
   );
 }
 
-const FAQ = [
-  { q: 'Who can see what each person writes?',
-    a: 'Each person’s form answers stay in their own portal unless they choose to share them with the mediator for the joint session. One person’s portal never shows the other’s answers, contact details or availability.' },
-  { q: 'Are sessions recorded or transcribed?',
-    a: 'No. MediatorOS does not record, transcribe or analyse conversations. The mediator types in the arrangements that both people confirm, and only those reach a draft.' },
-  { q: 'What does white label cover?',
-    a: 'Invitations, the client portal and documents carry your practice’s name, initials, colour and address. Your clients deal with your practice; MediatorOS is the software behind it.' },
-  { q: 'What is real in this demo?',
-    a: 'Nothing leaves your browser. The people and cases are fictional, no messages or payments are sent, the video room has no call, and the drafting assistant is a local template. It shows how the product would work, not a live service.' },
-  { q: 'Does the software mediate or give legal advice?',
-    a: 'No. A person runs the mediation. Drafts are working summaries for the mediator and both people to check. They are not court orders or legal advice.' },
-];
+function Pricing({ t }: { t: LandingCopy['pricing'] }) {
+  const [cases, setCases] = useState(8);
+  const [mediators, setMediators] = useState(1);
+  const rec = recommend(cases, mediators);
+  return (
+    <section className="land-section" id="pricing" aria-labelledby="pricing-h">
+      <p className="eyebrow">{t.eyebrow}</p>
+      <h2 className="section-title" id="pricing-h">{t.title}</h2>
+      <p className="section-lead">{t.lead}</p>
+      <div className="plans">
+        {PLANS.map((p) => (
+          <article key={p.id} className={`plan${rec.best?.plan.id === p.id ? ' plan-best' : ''}`}>
+            <h3>{p.name}</h3>
+            <p className="plan-price"><span className="num">€{p.monthly}</span> <span className="per">{t.perMonth}</span></p>
+            <ul>
+              <li>{t.included(p.includedCases)}</li>
+              <li>{t.extra(p.overage)}</li>
+              <li>{t.mediators(p.mediators)}</li>
+              <li>{t.portals}</li>
+            </ul>
+          </article>
+        ))}
+      </div>
+      <div className="calc">
+        <div className="calc-inputs">
+          <h3>{t.calcTitle}</h3>
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="calc-cases">{t.cases}</label>
+              <input id="calc-cases" type="number" inputMode="numeric" min={0} max={500} value={cases}
+                onChange={(e) => setCases(Math.min(500, Math.max(0, Math.floor(Number(e.target.value) || 0))))} />
+            </div>
+            <div className="field">
+              <label htmlFor="calc-med">{t.meds}</label>
+              <input id="calc-med" type="number" inputMode="numeric" min={1} max={50} value={mediators}
+                onChange={(e) => setMediators(Math.min(50, Math.max(1, Math.floor(Number(e.target.value) || 1))))} />
+            </div>
+          </div>
+        </div>
+        <div className="calc-result" aria-live="polite">
+          <table className="calc-table">
+            <caption className="sr-only">{t.caption}</caption>
+            <thead><tr><th scope="col">{t.cols[0]}</th><th scope="col">{t.cols[1]}</th><th scope="col" className="r">{t.cols[2]}</th></tr></thead>
+            <tbody>
+              {rec.quotes.map((q) => (
+                <tr key={q.plan.id} className={rec.best?.plan.id === q.plan.id ? 'best' : ''}>
+                  <th scope="row">{q.plan.name}{rec.best?.plan.id === q.plan.id && <Pill tone="agreed">{t.best}</Pill>}</th>
+                  <td>{q.eligible ? (q.extraCases ? `${q.extraCases} × €${q.plan.overage}` : t.none) : t.covers(q.plan.mediators)}</td>
+                  <td className="r num">{q.eligible ? `€${q.total}` : t.na}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="calc-summary num">
+            {rec.best ? <strong>{t.summary(cases, mediators, rec.best.plan.name, rec.best.total)}</strong> : t.tooMany(mediators)}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-export function Landing() {
+export function Landing({ lang }: { lang: Lang }) {
   const { state } = useStore();
   const [tour, setTour] = useState(false);
+  const t = COPY[lang];
   const c = findCase(state, '1042') ?? state.cases[0]!;
+  useEffect(() => {
+    setSiteLang(lang);
+    document.documentElement.lang = t.htmlLang;
+    return () => { document.documentElement.lang = 'en-GB'; };
+  }, [lang, t.htmlLang]);
   return (
-    <div className="landing">
-      <a className="skip-link" href={href('/app')}>Skip to the demo</a>
+    <div className="landing" lang={t.htmlLang}>
+      <a className="skip-link" href={href('/app')}>{t.skip}</a>
       <header className="land-nav container">
-        <a href={href('/')} aria-label="MediatorOS home"><Logo /></a>
-        <nav aria-label="Main">
-          <button type="button" className="nav-link" onClick={() => scrollToId('how')}>How it works</button>
-          <button type="button" className="nav-link" onClick={() => scrollToId('founder')}>Founder</button>
-          <button type="button" className="nav-link" onClick={() => scrollToId('white-label')}>White label</button>
-          <button type="button" className="nav-link" onClick={() => scrollToId('pricing')}>Pricing</button>
-          <a className="btn btn-primary btn-small" href={href('/app')}>Open demo</a>
+        <a href={href(lang === 'pl' ? '/pl' : '/')} aria-label="MediatorOS"><Logo /></a>
+        <nav aria-label={t.nav.main}>
+          <button type="button" className="nav-link" onClick={() => scrollToId('how')}>{t.nav.how}</button>
+          <button type="button" className="nav-link" onClick={() => scrollToId('founder')}>{t.nav.founder}</button>
+          <button type="button" className="nav-link" onClick={() => scrollToId('white-label')}>{t.nav.whiteLabel}</button>
+          <button type="button" className="nav-link" onClick={() => scrollToId('pricing')}>{t.nav.pricing}</button>
+          <a className="nav-link lang-switch" href={href(t.switchTo.to)} aria-label={t.switchTo.aria} lang={lang === 'pl' ? 'en' : 'pl'}>{t.switchTo.label}</a>
+          <a className="btn btn-primary btn-small" href={href('/app')}>{t.nav.demo}</a>
         </nav>
       </header>
 
       <main>
         <section className="hero container" aria-labelledby="hero-h">
           <div className="hero-copy">
-            <h1 className="marketing-title" id="hero-h">Run your entire mediation practice in <em>one place.</em></h1>
-            <p className="hero-sub">
-              MediatorOS keeps both people, their available times and every document for a case in step, from the first invitation to a draft agreement you have checked.
-            </p>
+            <h1 className="marketing-title" id="hero-h">{t.hero.titleStart}<em>{t.hero.titleEm}</em></h1>
+            <p className="hero-sub">{t.hero.sub}</p>
             <div className="hero-cta">
-              <a className="btn btn-primary btn-large" href={href('/app')}>Try the live demo</a>
-              <button type="button" className="btn btn-ghost btn-large" onClick={() => setTour(true)}>Walk through a case</button>
+              <a className="btn btn-primary btn-large" href={href('/app')}>{t.hero.primary}</a>
+              <button type="button" className="btn btn-ghost btn-large" onClick={() => setTour(true)}>{t.hero.secondary}</button>
             </div>
             <p className="hero-proof">
               <span className="proof-dot"><Icon name="check" size={16} /></span>
-              Built by mediators who handle 150+ divorce cases every month.
+              {t.hero.proof}
             </p>
+            {t.hero.demoNote && <p className="hero-note">{t.hero.demoNote}</p>}
           </div>
-          <HeroCard c={c} />
+          <HeroCard c={c} t={t} />
         </section>
 
-        <div className="container"><SampleCase c={c} /></div>
+        <div className="container"><SampleCase c={c} t={t} /></div>
 
         <section className="land-section container" aria-labelledby="feat-h">
-          <p className="eyebrow">What it takes off your desk</p>
-          <h2 className="section-title" id="feat-h">The coordination, not the conversation.</h2>
+          <p className="eyebrow">{t.features.eyebrow}</p>
+          <h2 className="section-title" id="feat-h">{t.features.title}</h2>
           <div className="features">
-            <article className="feature">
-              <h3>Two people, one case file</h3>
-              <p>Separate invitations, separate forms and safe ways to make contact for each person. Invitations stop when someone declines or a safety assessment is needed.</p>
-            </article>
-            <article className="feature feature-wave case-stage">
-              <WaveBackground />
-              <div className="feature-inner">
-                <h3>Arrangements you record yourself</h3>
-                <p>You type what both people confirmed. A draft is built from those words alone, each clause shows its source, and nothing is shared until you have checked it.</p>
-              </div>
-            </article>
-            <article className="feature">
-              <h3>Times that really overlap</h3>
-              <p>Your availability and theirs, across time zones, reduced to the slots all three can make. When there is none, you see that straight away.</p>
-            </article>
+            {t.features.items.map((f, i) => i === 1 ? (
+              <article className="feature feature-wave case-stage" key={f.h}>
+                <WaveBackground />
+                <div className="feature-inner"><h3>{f.h}</h3><p>{f.p}</p></div>
+              </article>
+            ) : (
+              <article className="feature" key={f.h}><h3>{f.h}</h3><p>{f.p}</p></article>
+            ))}
           </div>
-          <p className="disclaimer">MediatorOS is software for mediation practices. Mediation is always led by a person.</p>
+          <p className="disclaimer">{t.features.disclaimer}</p>
         </section>
 
-        <Founder />
+        <Founder t={t.founder} />
 
         <section className="land-section container" id="white-label" aria-labelledby="wl-h">
-          <p className="eyebrow">White label</p>
-          <h2 className="section-title" id="wl-h">Your clients see your practice, not ours.</h2>
+          <p className="eyebrow">{t.wl.eyebrow}</p>
+          <h2 className="section-title" id="wl-h">{t.wl.title}</h2>
           <div className="wl">
             <div className="wl-form">
-              <p className="section-lead">Change the name, initials and colour. The portal, invitations and documents in the demo follow straight away.</p>
-              <BrandFields />
-              <a className="text-link" href={href('/portal/a')}>See the full portal as {firstName(c.parties.a.name)} <Icon name="arrow" size={16} /></a>
+              <p className="section-lead">{t.wl.lead}</p>
+              <BrandFields labels={t.brand} />
+              <a className="text-link" href={href('/portal/a')}>{t.wl.seePortal(firstName(c.parties.a.name))} <Icon name="arrow" size={16} /></a>
             </div>
             <PortalPreview view={buildPortalView(c, 'a', state.brand)} />
           </div>
         </section>
 
-        <div className="container"><Pricing /></div>
+        <div className="container"><Pricing t={t.pricing} /></div>
 
         <section className="land-section container" aria-labelledby="faq-h">
-          <p className="eyebrow">Questions</p>
-          <h2 className="section-title" id="faq-h">Before you click around.</h2>
+          <p className="eyebrow">{t.faq.eyebrow}</p>
+          <h2 className="section-title" id="faq-h">{t.faq.title}</h2>
           <div className="faq">
-            {FAQ.map((f) => (
+            {t.faq.items.map((f) => (
               <details key={f.q}>
                 <summary>{f.q}</summary>
                 <p>{f.a}</p>
@@ -333,11 +311,11 @@ export function Landing() {
 
         <div className="container">
           <section className="final-cta" aria-labelledby="cta-h">
-            <h2 className="section-title" id="cta-h">Take case #1042 from two positions to a checked draft.</h2>
-            <p>About three minutes. No sign-up, fictional data only.</p>
+            <h2 className="section-title" id="cta-h">{t.cta.title}</h2>
+            <p>{t.cta.sub}</p>
             <div className="hero-cta">
-              <a className="btn btn-lime btn-large" href={href('/app')}>Try the live demo</a>
-              <button type="button" className="btn btn-outline-light btn-large" onClick={() => setTour(true)}>Walk through a case</button>
+              <a className="btn btn-lime btn-large" href={href('/app')}>{t.hero.primary}</a>
+              <button type="button" className="btn btn-outline-light btn-large" onClick={() => setTour(true)}>{t.hero.secondary}</button>
             </div>
           </section>
         </div>
@@ -345,9 +323,9 @@ export function Landing() {
 
       <footer className="land-foot container">
         <Logo />
-        <p>Interactive demo with fictional data. MediatorOS supplies software; your mediators conduct the mediation.</p>
+        <p>{t.foot}</p>
       </footer>
-      <Tour open={tour} onClose={() => setTour(false)} />
+      <Tour open={tour} onClose={() => setTour(false)} t={t.tour} />
     </div>
   );
 }

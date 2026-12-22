@@ -30,7 +30,8 @@ Routing jest w hashu:
 
 | Adres | Ekran |
 | --- | --- |
-| `#/` | landing |
+| `#/` | landing po angielsku |
+| `#/pl` | landing po polsku |
 | `#/app` | Today |
 | `#/app/cases`, `#/app/cases/new` | lista spraw, nowa sprawa |
 | `#/app/calendar`, `#/app/branding`, `#/app/billing`, `#/app/settings` | kalendarz, marka, rozliczenia, ustawienia |
@@ -68,6 +69,16 @@ Stan początkowy sprawy #1042 (Alex Morgan & Jamie Reed): 4 z 6 tematów uzgodni
 Na ekranie Today jest ta sama trasa jako lista z odhaczaniem. „Reset demo” w górnym pasku przywraca stan początkowy.
 
 Inne ścieżki warte pokazania: brak wspólnego terminu (odznacz terminy Alexa w Availability), odmowa udziału (sprawa #1045 → „Record refusal”), ocena bezpieczeństwa (#1047), zmiana marki (Branding), nowa sprawa z walidacją (Cases → New case), podział opłaty (zakładka Fees).
+
+## Wersje językowe
+
+Landing ma dwie wersje: angielską (`#/`) i polską (`#/pl`), z przełącznikiem PL/EN w nawigacji. Wszystkie teksty obu wersji są w `src/landing/copy.ts`. Polska strona tłumaczy też żywą kartę sprawy (nazwy tematów i etykiety statusów), a „Back to site” z aplikacji wraca do języka, z którego się przyszło.
+
+Sama aplikacja demo i portale pozostają po angielsku, zgodnie z pierwotnym założeniem; polska strona mówi o tym wprost.
+
+## Propozycje symbolu
+
+`brand/logo-proposals.html` pokazuje sześć wariantów symbolu (A–F) na jasnym i ciemnym tle, z nazwą i w małych rozmiarach. Pliki SVG są w `brand/symbols/`. W produkcie używany jest nadal wariant A (zatwierdzony sygnet dwóch łuków).
 
 ## Sekcja o założycielu
 
@@ -134,12 +145,12 @@ Wykonane automatycznie (`npm run build`, `npm test`, `npm run e2e`):
 
 - typecheck w trybie strict i build produkcyjny;
 - 33 testy jednostkowe logiki domenowej (część wspólna terminów, limity kontaktu, odmowa i bezpieczeństwo, reguły projektu ustaleń, unieważnianie akceptacji, model widoku portalu, cennik, podział opłat, walidacja nowej sprawy);
-- 155 sprawdzeń w Chromium na `dist/MediatorOS.html` otwartym z `file://`:
+- 167 sprawdzeń w Chromium na `dist/MediatorOS.html` otwartym z `file://`:
   - pełna ścieżka landing → sprawa → termin → zmiana terminu → spotkanie → £575 wpisane ręcznie → projekt → kontrola → udostępnienie → portal A → portal B → zmiana kwoty → wycofanie wersji i akceptacji → wersja 2 → reset;
   - brak wspólnego terminu, odmowa udziału, ocena bezpieczeństwa, limit prób, wstrzymanie i przerwanie, zmiana marki, lista spraw (szukanie, filtry, sortowanie, pusty wynik), nowa sprawa z walidacją, podział opłaty;
   - brak danych drugiej strony w wyrenderowanym DOM obu portali;
-  - szerokości 360, 390, 768 i 1440 px na 19 ekranach: brak poziomego przewijania i błędów konsoli; na 360 i 390 px kontrolki mają co najmniej 44 px wysokości;
-  - każdy aktywny przycisk na 19 ekranach coś zmienia, każdy link prowadzi do trasy w aplikacji;
+  - szerokości 360, 390, 768 i 1440 px na 20 ekranach: brak poziomego przewijania i błędów konsoli; na 360 i 390 px kontrolki mają co najmniej 44 px wysokości;
+  - każdy aktywny przycisk na 20 ekranach coś zmienia, każdy link prowadzi do trasy w aplikacji;
   - praca z wyłączoną siecią i zero żądań sieciowych; iframe z `sandbox` bez `allow-same-origin`;
   - klawiatura: skip link, Spacja w siatce, dialog modalny z Escape i powrotem fokusu; `prefers-reduced-motion`;
   - zgodność z identyfikacją przy 1440, 694 i 390 px: obliczone style (tło, rama, karta, kroje, przyciski, etykiety) oraz geometria 34 ścieżek SVG porównane z wartościami z briefu.

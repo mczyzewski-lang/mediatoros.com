@@ -24,7 +24,7 @@ function Root() {
   } else if (head === 'app' || head === 'case' || route.embed) {
     view = <AppShell route={route} />;
   } else {
-    view = <Landing />;
+    view = <Landing lang={head === 'pl' ? 'pl' : 'en'} />;
   }
   return (
     <>

@@ -14,6 +14,15 @@ function parse(hash: string): Route {
 }
 
 let embedSticky = false;
+let siteLang: 'en' | 'pl' = 'en';
+
+/** The landing page the visitor last saw, so “Back to site” returns to the same language. */
+export function setSiteLang(lang: 'en' | 'pl'): void {
+  siteLang = lang;
+}
+export function siteHome(): string {
+  return siteLang === 'pl' ? '/pl' : '/';
+}
 
 /** Builds an in-app link. Embed mode stays in the URL so a reload keeps it. */
 export function href(to: string): string {

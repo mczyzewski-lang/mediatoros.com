@@ -190,6 +190,33 @@ async function mainJourney(browser) {
   await context.close();
 }
 
+async function polish(browser) {
+  const { page, errors, context } = await open(browser, '/');
+  await page.locator('.lang-switch').click(); await new Promise((r) => setTimeout(r, 90));
+  const body = await text(page);
+  check('polish: language switch opens #/pl with Polish headline and owner sentence', page.url().endsWith('#/pl') && body.includes('Cała praktyka mediacyjna') && body.includes('jednym miejscu.') && body.includes('ponad 150 spraw rozwodowych miesięcznie'));
+  check('polish: page language is announced as Polish', (await page.evaluate(() => document.documentElement.lang + '|' + document.querySelector('.landing').lang)) === 'pl|pl');
+  check('polish: live card is translated and still follows the demo state', /Uzgodniono 4 z 6/.test(await text(page, '.case-card')) && (await text(page, '.case-card')).includes('Alimenty miesięczne') && (await text(page, '.case-card')).includes('£650 vs £500') && (await text(page, '.case-card')).includes('Otwarte pytanie'));
+  check('polish: founder, pricing and FAQ are in Polish', body.includes('Kamil Jura jest mediatorem i prawnikiem') && body.includes('Płacisz za sprawy, które otwierasz.') && body.includes('Czy spotkania są nagrywane albo transkrybowane?') && body.includes('Demo jest po angielsku'));
+  const english = ['Walk through a case', 'Try the live demo', 'How it works', 'Pricing', 'Session agenda', 'Practice name', 'per month'].filter((w) => body.includes(w));
+  check('polish: no English interface strings left on the page', english.length === 0, english.join(', '));
+  await page.getByRole('button', { name: /03\s+Spotkanie/ }).click(); await new Promise((r) => setTimeout(r, 90));
+  check('polish: stage preview works', /spotkanie w sprawie #1042/i.test(await text(page, '.sample-preview')) && (await text(page, '.sample-preview')).includes('Nic nie jest nagrywane'));
+  await page.locator('#calc-cases').fill('20');
+  check('polish: calculator recommends in Polish', (await text(page, '.calc-summary')).includes('Najtaniej wychodzi plan Practice: €299 miesięcznie'));
+  await page.getByRole('button', { name: 'Przejdź przez sprawę' }).first().click(); await new Promise((r) => setTimeout(r, 90));
+  check('polish: tour is translated', /krok 1 z 6/i.test(await text(page, 'dialog[open]')) && (await text(page, 'dialog[open]')).includes('Dwa stanowiska obok siebie'));
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Wypróbuj demo' }).first().click(); await new Promise((r) => setTimeout(r, 90));
+  check('polish: demo opens (in English)', page.url().endsWith('#/app') && (await text(page, 'h1')) === 'Good morning');
+  await page.getByRole('link', { name: 'Back to site' }).click(); await new Promise((r) => setTimeout(r, 90));
+  check('polish: “Back to site” returns to the Polish page', page.url().endsWith('#/pl'));
+  await page.locator('.lang-switch').click(); await new Promise((r) => setTimeout(r, 90));
+  check('polish: switch back to English', page.url().endsWith('#/') && (await text(page)).includes('Run your entire mediation practice in') && (await page.evaluate(() => document.documentElement.lang)) === 'en-GB');
+  check('polish: no console errors', errors.length === 0, errors.join(' | '));
+  await context.close();
+}
+
 async function edgeCases(browser) {
   const { page, errors, context } = await open(browser, '/case/1042/availability');
   // No shared time
@@ -307,7 +334,7 @@ async function edgeCases(browser) {
   await context.close();
 }
 
-const ROUTES = ['/', '/app', '/app/cases', '/app/cases/new', '/app/calendar', '/app/branding', '/app/billing', '/app/settings', '/app/more',
+const ROUTES = ['/', '/pl', '/app', '/app/cases', '/app/cases/new', '/app/calendar', '/app/branding', '/app/billing', '/app/settings', '/app/more',
   '/case/1042', '/case/1042/preparation', '/case/1042/availability', '/case/1042/session', '/case/1042/agreement', '/case/1042/fees',
   '/case/1031/agreement', '/case/1047', '/portal/a', '/portal/b?case=1031'];
 
@@ -513,7 +540,7 @@ async function offlineAndEmbed(browser) {
 (async () => {
   const browser = await chromium.launch();
   const only = process.argv[2];
-  const suites = { mainJourney, edgeCases, viewports, visual, accessibility, deadButtons, offlineAndEmbed };
+  const suites = { mainJourney, polish, edgeCases, viewports, visual, accessibility, deadButtons, offlineAndEmbed };
   for (const [name, fn] of Object.entries(suites)) {
     if (only && only !== name) continue;
     console.log(`\n== ${name}`);

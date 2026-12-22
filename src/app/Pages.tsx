@@ -1,5 +1,5 @@
 import { useStore } from '../state/store';
-import { href } from '../state/router';
+import { href, siteHome } from '../state/router';
 import { findCase } from '../state/repository';
 import { buildPortalView } from '../domain/portal';
 import { shareAmount } from '../domain/billing';
@@ -165,7 +165,7 @@ export function MorePage({ embed, onReset }: { embed: boolean; onReset(): void }
       </ul>
       <div className="btn-row">
         <button type="button" className="btn btn-ghost" onClick={onReset}>Reset demo</button>
-        {!embed && <a className="btn btn-ghost" href={href('/')}>Back to site</a>}
+        {!embed && <a className="btn btn-ghost" href={href(siteHome())}>Back to site</a>}
       </div>
     </div>
   );

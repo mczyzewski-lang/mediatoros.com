@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Route } from '../state/router';
-import { href, navigate } from '../state/router';
+import { href, siteHome, navigate } from '../state/router';
 import { useStore } from '../state/store';
 import { findCase } from '../state/repository';
 import { Dialog, EmptyState, Icon, Logo, toast } from '../ui/kit';
@@ -51,7 +51,7 @@ export function AppShell({ route }: { route: Route }) {
         <span className="demo-strip-text"><span className="demo-dot" aria-hidden="true" />Interactive demo · Fictional data only</span>
         <span className="demo-strip-actions">
           <button type="button" className="strip-btn" onClick={() => setConfirmReset(true)}>Reset demo</button>
-          {!route.embed && <a className="strip-btn" href={href('/')}>Back to site</a>}
+          {!route.embed && <a className="strip-btn" href={href(siteHome())}>Back to site</a>}
         </span>
       </div>
       <div className="app-frame">
