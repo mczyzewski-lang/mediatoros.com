@@ -474,6 +474,8 @@ async function deadButtons(browser) {
 async function offlineAndEmbed(browser) {
   const off = await open(browser, '/', undefined, { offline: true });
   await off.context.route(/^https?:/, (r) => r.abort());
+  const founder = await off.page.evaluate(() => ({ text: document.querySelector('#founder').innerText, imgs: [...document.querySelectorAll('#founder img')].map((i) => i.src.startsWith('data:image/jpeg') && i.complete && i.naturalWidth > 0) }));
+  check('founder: Kamil Jura and Nowy Etap section with embedded photos that load offline', founder.text.includes('Kamil Jura') && founder.text.includes('Nowy Etap') && founder.text.includes('150+') && founder.imgs.length === 2 && founder.imgs.every(Boolean), JSON.stringify(founder.imgs));
   for (const r of ROUTES) await go(off.page, r);
   check('offline: runs from file:// with the network off', (await text(off.page)).includes('Demo preview') && off.errors.length === 0, off.errors.join('|'));
   check('offline: no network requests at runtime', off.requests.length === 0, off.requests.join(','));

@@ -14,6 +14,8 @@ import { WaveBackground } from '../ui/WaveBackground';
 import { BrandFields } from '../ui/BrandFields';
 import { PortalPreview } from '../portal/PortalPreview';
 import { Tour } from './Tour';
+import founderPhoto from '../assets/kamil-jura.jpg';
+import founderSmall from '../assets/kamil-jura-small.jpg';
 
 function scrollToId(id: string) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -190,6 +192,40 @@ function Pricing() {
   );
 }
 
+function Founder() {
+  return (
+    <section className="land-section container" id="founder" aria-labelledby="founder-h">
+      <div className="founder">
+        <figure className="founder-photo">
+          <img src={founderPhoto} alt="Kamil Jura, founder of Nowy Etap, seated at a table with a laptop" width={720} height={900} loading="lazy" />
+        </figure>
+        <div className="founder-copy">
+          <p className="eyebrow">Who built it</p>
+          <h2 className="section-title" id="founder-h">Built inside a practice that handles 150+ divorces a month.</h2>
+          <p className="founder-lead">
+            Kamil Jura is a mediator and lawyer, and the founder of Nowy Etap, a divorce practice in Poland. His team works on more than 150 divorces every month and has taken part in over 4,000 cases covering divorce, mediation, property and arrangements for children.
+          </p>
+          <p>
+            MediatorOS began as the tool that practice needed for itself: one place to keep both people, their available times and every document for a case in step. It was built in Poland around the way Nowy Etap works day to day, and it is now offered to other mediation practices.
+          </p>
+          <blockquote className="founder-quote">
+            <p>“Most people do not need a war. They need a plan, calm, and someone who helps them put things in order step by step.”</p>
+            <footer>
+              <img src={founderSmall} alt="" width={48} height={48} loading="lazy" />
+              <span><strong>Kamil Jura</strong><span>Mediator, lawyer and founder of Nowy Etap</span></span>
+            </footer>
+          </blockquote>
+          <dl className="founder-facts">
+            <div><dt className="num">150+</dt><dd>divorces a month at Nowy Etap</dd></div>
+            <div><dt className="num">4,000+</dt><dd>cases the practice has taken part in</dd></div>
+            <div><dt>Poland</dt><dd>where the software was built and is used</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const FAQ = [
   { q: 'Who can see what each person writes?',
     a: 'Each person’s form answers stay in their own portal unless they choose to share them with the mediator for the joint session. One person’s portal never shows the other’s answers, contact details or availability.' },
@@ -214,6 +250,7 @@ export function Landing() {
         <a href={href('/')} aria-label="MediatorOS home"><Logo /></a>
         <nav aria-label="Main">
           <button type="button" className="nav-link" onClick={() => scrollToId('how')}>How it works</button>
+          <button type="button" className="nav-link" onClick={() => scrollToId('founder')}>Founder</button>
           <button type="button" className="nav-link" onClick={() => scrollToId('white-label')}>White label</button>
           <button type="button" className="nav-link" onClick={() => scrollToId('pricing')}>Pricing</button>
           <a className="btn btn-primary btn-small" href={href('/app')}>Open demo</a>
@@ -263,6 +300,8 @@ export function Landing() {
           </div>
           <p className="disclaimer">MediatorOS is software for mediation practices. Mediation is always led by a person.</p>
         </section>
+
+        <Founder />
 
         <section className="land-section container" id="white-label" aria-labelledby="wl-h">
           <p className="eyebrow">White label</p>

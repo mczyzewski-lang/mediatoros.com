@@ -69,6 +69,15 @@ Na ekranie Today jest ta sama trasa jako lista z odhaczaniem. „Reset demo” w
 
 Inne ścieżki warte pokazania: brak wspólnego terminu (odznacz terminy Alexa w Availability), odmowa udziału (sprawa #1045 → „Record refusal”), ocena bezpieczeństwa (#1047), zmiana marki (Branding), nowa sprawa z walidacją (Cases → New case), podział opłaty (zakładka Fees).
 
+## Sekcja o założycielu
+
+Landing zawiera sekcję „Who built it” o Kamilu Jurze i kancelarii Nowy Etap (pozycja „Founder” w nawigacji).
+
+- Zdjęcia pochodzą z `kamiljura.pl` (podstrona „O autorze”), zostały przycięte, zmniejszone i osadzone lokalnie w `src/assets/`. Nic nie jest pobierane w czasie działania strony. Przed publikacją potwierdź prawa do ich użycia.
+- Fakty: mediator i prawnik, ponad 4 000 spraw oraz cytat pochodzą z `kamiljura.pl` (cytat w tłumaczeniu na angielski). Rola założyciela Nowego Etapu, 150+ rozwodów miesięcznie i powstanie oprogramowania na potrzeby kancelarii pochodzą od zleceniodawcy.
+- Strony `nowy-etap.pl` i `sekretyrozwodu.pl` odrzuciły automatyczne pobieranie, więc nie były źródłem.
+- Treść historii jest szkicem do autoryzacji przez Kamila Jurę.
+
 ## Architektura
 
 ```
@@ -125,7 +134,7 @@ Wykonane automatycznie (`npm run build`, `npm test`, `npm run e2e`):
 
 - typecheck w trybie strict i build produkcyjny;
 - 33 testy jednostkowe logiki domenowej (część wspólna terminów, limity kontaktu, odmowa i bezpieczeństwo, reguły projektu ustaleń, unieważnianie akceptacji, model widoku portalu, cennik, podział opłat, walidacja nowej sprawy);
-- 154 sprawdzenia w Chromium na `dist/MediatorOS.html` otwartym z `file://`:
+- 155 sprawdzeń w Chromium na `dist/MediatorOS.html` otwartym z `file://`:
   - pełna ścieżka landing → sprawa → termin → zmiana terminu → spotkanie → £575 wpisane ręcznie → projekt → kontrola → udostępnienie → portal A → portal B → zmiana kwoty → wycofanie wersji i akceptacji → wersja 2 → reset;
   - brak wspólnego terminu, odmowa udziału, ocena bezpieczeństwa, limit prób, wstrzymanie i przerwanie, zmiana marki, lista spraw (szukanie, filtry, sortowanie, pusty wynik), nowa sprawa z walidacją, podział opłaty;
   - brak danych drugiej strony w wyrenderowanym DOM obu portali;
