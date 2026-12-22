@@ -57,7 +57,9 @@ table { border-collapse: collapse; }
 
 /* Logo */
 .logo { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; }
-.logo-word { font: 700 19px/1 Arial, sans-serif; letter-spacing: -.02em; }
+.logo-word { font: 400 23px/1 Georgia, 'Times New Roman', serif; letter-spacing: -.035em; }
+.logo-word i { color: #3F8A63; }
+.logo-light .logo-word i { color: var(--lime); }
 .logo-light { color: #fff; }
 a:has(> .logo) { text-decoration: none; display: inline-flex; }
 .icon { flex: none; vertical-align: -3px; }

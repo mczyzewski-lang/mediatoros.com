@@ -17,7 +17,7 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className={`logo${light ? ' logo-light' : ''}`}>
       <Mark light={light} />
-      <span className="logo-word">MediatorOS</span>
+      <span className="logo-word">Mediator<i>OS</i></span>
     </span>
   );
 }
