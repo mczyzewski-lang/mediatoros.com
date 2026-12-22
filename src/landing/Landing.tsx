@@ -128,6 +128,54 @@ function SampleCase({ c, t }: { c: Case; t: LandingCopy }) {
   );
 }
 
+function Problem({ t }: { t: LandingCopy }) {
+  const p = t.problem;
+  return (
+    <section className="land-section container" id="problem" aria-labelledby="problem-h">
+      <p className="eyebrow">{p.eyebrow}</p>
+      <h2 className="section-title" id="problem-h">{p.title}</h2>
+      <p className="section-lead">{p.lead}</p>
+      <ul className="swap">
+        <li className="swap-head" aria-hidden="true"><span>{p.without}</span><span>{p.with}</span></li>
+        {p.items.map((i) => (
+          <li key={i.pain}>
+            <p className="swap-pain"><span className="sr-only">{p.without}: </span>{i.pain}</p>
+            <p className="swap-fix"><Icon name="check" size={18} /><span><span className="sr-only">{p.with}: </span>{i.fix}</span></p>
+          </li>
+        ))}
+      </ul>
+      <p className="swap-close">{p.close}</p>
+      <a className="btn btn-primary btn-large" href={href('/case/1042')}>{p.cta} <Icon name="arrow" /></a>
+    </section>
+  );
+}
+
+function Fit({ t }: { t: LandingCopy }) {
+  const f = t.fit;
+  return (
+    <section className="land-section container" id="cases" aria-labelledby="fit-h">
+      <p className="eyebrow">{f.eyebrow}</p>
+      <h2 className="section-title" id="fit-h">{f.title}</h2>
+      <p className="section-lead">{f.lead}</p>
+      <div className="fit-grid">
+        {f.cases.map((c) => <article className="feature" key={c.h}><h3>{c.h}</h3><p>{c.p}</p></article>)}
+      </div>
+      <p className="fit-other">{f.other}</p>
+      <div className="fit-who">
+        <div>
+          <h3>{f.whoTitle}</h3>
+          <ul className="tick-list">{f.who.map((w) => <li key={w}><Icon name="check" size={18} />{w}</li>)}</ul>
+        </div>
+        <div>
+          <h3>{f.notTitle}</h3>
+          <ul className="tick-list tick-no">{f.not.map((w) => <li key={w}><Icon name="close" size={18} />{w}</li>)}</ul>
+        </div>
+      </div>
+      <a className="btn btn-primary btn-large" href={href('/app')}>{t.hero.primary} <Icon name="arrow" /></a>
+    </section>
+  );
+}
+
 function Founder({ t }: { t: LandingCopy['founder'] }) {
   return (
     <section className="land-section container" id="founder" aria-labelledby="founder-h">
@@ -139,7 +187,9 @@ function Founder({ t }: { t: LandingCopy['founder'] }) {
           <p className="eyebrow">{t.eyebrow}</p>
           <h2 className="section-title" id="founder-h">{t.title}</h2>
           <p className="founder-lead">{t.lead}</p>
+          <p>{t.story}</p>
           <p>{t.body}</p>
+          <p className="founder-media">{t.media}</p>
           <blockquote className="founder-quote">
             <p>{t.quote}</p>
             <footer>
@@ -211,6 +261,7 @@ function Pricing({ t }: { t: LandingCopy['pricing'] }) {
           </table>
           <p className="calc-summary num">
             {rec.best ? <strong>{t.summary(cases, mediators, rec.best.plan.name, rec.best.total)}</strong> : t.tooMany(mediators)}
+            {rec.best && cases > 0 && <span className="per-case"> {t.perCase((rec.best.total / cases).toFixed(rec.best.total % cases === 0 ? 0 : 2))}</span>}
           </p>
         </div>
       </div>
@@ -236,6 +287,7 @@ export function Landing({ lang }: { lang: Lang }) {
         <nav aria-label={t.nav.main}>
           <button type="button" className="nav-link" onClick={() => scrollToId('how')}>{t.nav.how}</button>
           <button type="button" className="nav-link" onClick={() => scrollToId('founder')}>{t.nav.founder}</button>
+          <button type="button" className="nav-link" onClick={() => scrollToId('cases')}>{t.nav.cases}</button>
           <button type="button" className="nav-link" onClick={() => scrollToId('white-label')}>{t.nav.whiteLabel}</button>
           <button type="button" className="nav-link" onClick={() => scrollToId('pricing')}>{t.nav.pricing}</button>
           <a className="nav-link lang-switch" href={href(t.switchTo.to)} aria-label={t.switchTo.aria} lang={lang === 'pl' ? 'en' : 'pl'}>{t.switchTo.label}</a>
@@ -261,6 +313,16 @@ export function Landing({ lang }: { lang: Lang }) {
           <HeroCard c={c} t={t} />
         </section>
 
+        <div className="container">
+          <dl className="proof-strip">
+            {t.proof.map((x) => <div key={x.n}><dt className="num">{x.n}</dt><dd>{x.t}</dd></div>)}
+          </dl>
+        </div>
+
+        <Problem t={t} />
+
+        <Founder t={t.founder} />
+
         <div className="container"><SampleCase c={c} t={t} /></div>
 
         <section className="land-section container" aria-labelledby="feat-h">
@@ -279,7 +341,7 @@ export function Landing({ lang }: { lang: Lang }) {
           <p className="disclaimer">{t.features.disclaimer}</p>
         </section>
 
-        <Founder t={t.founder} />
+        <Fit t={t} />
 
         <section className="land-section container" id="white-label" aria-labelledby="wl-h">
           <p className="eyebrow">{t.wl.eyebrow}</p>

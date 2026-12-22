@@ -42,7 +42,7 @@ async function recordSupport(page, scope, amount, context = 'first') {
 async function mainJourney(browser) {
   const { page, errors, context } = await open(browser, '/');
   // Landing
-  check('landing: hero headline and owner sentence', (await text(page)).includes('Run your entire mediation practice in one place.') && (await text(page)).includes('Built by mediators who handle 150+ divorce cases every month.'));
+  check('landing: hero headline and owner sentence', (await text(page)).includes('The system behind 150+ divorces a month. Now yours.') && (await text(page)).includes('Built by mediators who handle 150+ divorce cases every month.'));
   check('landing: card starts at 4 of 6 agreed, £650 vs £500, open question', /4 of 6 agreed/.test(await text(page, '.case-card')) && /£650 vs £500/.test(await text(page, '.case-card')) && /Open question/.test(await text(page, '.case-card')));
   await page.getByRole('button', { name: 'Walk through a case' }).first().click(); await new Promise((r) => setTimeout(r, 90));
   check('tour: opens as a dialog', await page.locator('dialog[open]').isVisible());
@@ -194,10 +194,10 @@ async function polish(browser) {
   const { page, errors, context } = await open(browser, '/');
   await page.locator('.lang-switch').click(); await new Promise((r) => setTimeout(r, 90));
   const body = await text(page);
-  check('polish: language switch opens #/pl with Polish headline and owner sentence', page.url().endsWith('#/pl') && body.includes('Cała praktyka mediacyjna') && body.includes('jednym miejscu.') && body.includes('ponad 150 spraw rozwodowych miesięcznie'));
+  check('polish: language switch opens #/pl with Polish headline and owner sentence', page.url().endsWith('#/pl') && body.includes('System, który stoi za 150+ rozwodami miesięcznie.') && body.includes('Teraz Twój.') && body.includes('ponad 150 spraw rozwodowych miesięcznie'));
   check('polish: page language is announced as Polish', (await page.evaluate(() => document.documentElement.lang + '|' + document.querySelector('.landing').lang)) === 'pl|pl');
   check('polish: live card is translated and still follows the demo state', /Uzgodniono 4 z 6/.test(await text(page, '.case-card')) && (await text(page, '.case-card')).includes('Alimenty miesięczne') && (await text(page, '.case-card')).includes('£650 vs £500') && (await text(page, '.case-card')).includes('Otwarte pytanie'));
-  check('polish: founder, pricing and FAQ are in Polish', body.includes('Kamil Jura jest mediatorem i prawnikiem') && body.includes('Płacisz za sprawy, które otwierasz.') && body.includes('Czy spotkania są nagrywane albo transkrybowane?') && body.includes('Demo jest po angielsku'));
+  check('polish: founder, pricing and FAQ are in Polish', body.includes('Kamil Jura jest mediatorem i prawnikiem') && body.includes('Uczyłeś się mediować.') && body.includes('Podział majątku i finanse') && body.includes('Do czego nie służy') && body.includes('Płacisz za sprawy, które otwierasz.') && body.includes('Czy spotkania są nagrywane albo transkrybowane?') && body.includes('Demo jest po angielsku'));
   const english = ['Walk through a case', 'Try the live demo', 'How it works', 'Pricing', 'Session agenda', 'Practice name', 'per month'].filter((w) => body.includes(w));
   check('polish: no English interface strings left on the page', english.length === 0, english.join(', '));
   await page.getByRole('button', { name: /03\s+Spotkanie/ }).click(); await new Promise((r) => setTimeout(r, 90));
@@ -212,7 +212,7 @@ async function polish(browser) {
   await page.getByRole('link', { name: 'Back to site' }).click(); await new Promise((r) => setTimeout(r, 90));
   check('polish: “Back to site” returns to the Polish page', page.url().endsWith('#/pl'));
   await page.locator('.lang-switch').click(); await new Promise((r) => setTimeout(r, 90));
-  check('polish: switch back to English', page.url().endsWith('#/') && (await text(page)).includes('Run your entire mediation practice in') && (await page.evaluate(() => document.documentElement.lang)) === 'en-GB');
+  check('polish: switch back to English', page.url().endsWith('#/') && (await text(page)).includes('The system behind 150+ divorces a month.') && (await page.evaluate(() => document.documentElement.lang)) === 'en-GB');
   check('polish: no console errors', errors.length === 0, errors.join(' | '));
   await context.close();
 }

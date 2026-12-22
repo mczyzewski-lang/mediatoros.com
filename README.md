@@ -74,6 +74,12 @@ Inne ścieżki warte pokazania: brak wspólnego terminu (odznacz terminy Alexa w
 
 Repozytorium ma `railway.json`: Railway buduje stronę poleceniem `npm run build` i uruchamia `npm start`, czyli mały serwer plików z `dist/` (`scripts/serve.mjs`, bez zależności, port z `PORT`). Wymagany Node 22 lub nowszy. Strona nadal ma `noindex`; przed publicznym startem usuń ten znacznik z `index.html`.
 
+## Układ sprzedażowy landingu
+
+Kolejność: hasło z dowodem (system stojący za 150+ rozwodami miesięcznie) → pasek faktów → problem („dziś” kontra „z MediatorOS”) → założyciel → przykładowa sprawa → funkcje → do jakich spraw i dla kogo (oraz do czego nie służy) → white label → cennik z kosztem na sprawę → pytania → wezwanie do działania.
+
+Wszystkie liczby i fakty pochodzą od zleceniodawcy albo z `kamiljura.pl`. Strona celowo nie zawiera opinii klientów, liczb o oszczędności czasu ani gwarancji, bo nie ma na nie danych. Zdania o występach w mediach, podcaście i powodach powstania systemu wymagają autoryzacji Kamila Jury.
+
 ## Wersje językowe
 
 Landing ma dwie wersje: angielską (`#/`) i polską (`#/pl`), z przełącznikiem PL/EN w nawigacji. Wszystkie teksty obu wersji są w `src/landing/copy.ts`. Polska strona tłumaczy też żywą kartę sprawy (nazwy tematów i etykiety statusów), a „Back to site” z aplikacji wraca do języka, z którego się przyszło.
