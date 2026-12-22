@@ -70,6 +70,10 @@ Na ekranie Today jest ta sama trasa jako lista z odhaczaniem. „Reset demo” w
 
 Inne ścieżki warte pokazania: brak wspólnego terminu (odznacz terminy Alexa w Availability), odmowa udziału (sprawa #1045 → „Record refusal”), ocena bezpieczeństwa (#1047), zmiana marki (Branding), nowa sprawa z walidacją (Cases → New case), podział opłaty (zakładka Fees).
 
+## Wdrożenie na Railway
+
+Repozytorium ma `railway.json`: Railway buduje stronę poleceniem `npm run build` i uruchamia `npm start`, czyli mały serwer plików z `dist/` (`scripts/serve.mjs`, bez zależności, port z `PORT`). Wymagany Node 22 lub nowszy. Strona nadal ma `noindex`; przed publicznym startem usuń ten znacznik z `index.html`.
+
 ## Wersje językowe
 
 Landing ma dwie wersje: angielską (`#/`) i polską (`#/pl`), z przełącznikiem PL/EN w nawigacji. Wszystkie teksty obu wersji są w `src/landing/copy.ts`. Polska strona tłumaczy też żywą kartę sprawy (nazwy tematów i etykiety statusów), a „Back to site” z aplikacji wraca do języka, z którego się przyszło.
